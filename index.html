@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA PAY — Next-Gen P2P</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #040409;
+    --surface: #0a0a14;
+    --card: #0f0f1e;
+    --border: rgba(120,100,255,0.15);
+    --accent: #7b5cff;
+    --accent2: #00f0c8;
+    --accent3: #ff4f7b;
+    --text: #e8e4ff;
+    --muted: #6b6891;
+    --glow: rgba(123,92,255,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 20%, rgba(123,92,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 85% 80%, rgba(0,240,200,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,79,123,0.05) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrapper {
+    position:relative;
+    z-index:1;
+    max-width:480px;
+    margin:0 auto;
+    padding:24px 20px 60px;
+  }
+
+  /* Header */
+  .header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:32px;
+  }
+  .logo {
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-0.5px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .logo span { color: var(--text); -webkit-text-fill-color: var(--text); font-weight:400; font-size:11px; display:block; letter-spacing:3px; text-transform:uppercase; margin-top:-2px; }
+  .avatar-chip {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius:100px;
+    padding:6px 14px 6px 6px;
+    cursor:pointer;
+    transition: border-color 0.2s;
+  }
+  .avatar-chip:hover { border-color: var(--accent); }
+  .avatar {
+    width:32px; height:32px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+  }
+  .avatar-name { font-size:13px; font-weight:600; }
+
+  /* Balance card */
+  .balance-card {
+    background: linear-gradient(135deg, #12102a 0%, #0d1a2e 100%);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:28px;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .balance-card::before {
+    content:'';
+    position:absolute;
+    top:-40px; right:-40px;
+    width:180px; height:180px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(123,92,255,0.2) 0%, transparent 70%);
+  }
+  .balance-label { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .balance-amount { font-size:48px; font-weight:800; letter-spacing:-2px; line-height:1; }
+  .balance-amount sup { font-size:24px; vertical-align:super; font-weight:400; }
+  .balance-sub { font-size:12px; color:var(--muted); margin-top:8px; display:flex; align-items:center; gap:6px; }
+  .badge-up { background:rgba(0,240,200,0.15); color:var(--accent2); border-radius:100px; padding:2px 8px; font-size:11px; font-family:'DM Mono', monospace; }
+  .id-token {
+    margin-top:20px;
+    padding:12px 14px;
+    background:rgba(0,0,0,0.3);
+    border-radius:12px;
+    border:1px solid rgba(123,92,255,0.2);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .id-token-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+  .id-token-val { font-family:'DM Mono', monospace; font-size:13px; color:var(--accent); letter-spacing:1px; }
+  .id-pulse {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+  /* Section title */
+  .section-title {
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+
+  /* Transfer methods grid */
+  .methods-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:24px;
+  }
+
+  .method-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:20px;
+    cursor:pointer;
+    transition: all 0.25s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .method-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 12px 32px rgba(123,92,255,0.2); }
+  .method-card.active {
+    border-color:var(--accent);
+    background:linear-gradient(135deg, rgba(123,92,255,0.15), rgba(0,240,200,0.05));
+    box-shadow:0 0 24px rgba(123,92,255,0.25);
+  }
+  .method-card.active::before {
+    content:'✓';
+    position:absolute;
+    top:10px; right:12px;
+    font-size:11px;
+    color:var(--accent2);
+  }
+
+  .method-icon {
+    width:42px; height:42px;
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    margin-bottom:12px;
+  }
+  .method-icon.prox { background:rgba(123,92,255,0.15); }
+  .method-icon.nfc  { background:rgba(0,240,200,0.12); }
+  .method-icon.face { background:rgba(255,79,123,0.12); }
+  .method-icon.token{ background:rgba(255,180,0,0.12); }
+
+  .method-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .method-desc { font-size:11px; color:var(--muted); line-height:1.4; }
+
+  .method-tag {
+    display:inline-block;
+    margin-top:8px;
+    font-size:9px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:100px;
+    font-family:'DM Mono',monospace;
+  }
+  .tag-prox  { background:rgba(123,92,255,0.2); color:var(--accent); }
+  .tag-nfc   { background:rgba(0,240,200,0.15); color:var(--accent2); }
+  .tag-face  { background:rgba(255,79,123,0.15); color:var(--accent3); }
+  .tag-token { background:rgba(255,180,0,0.15); color:#ffb400; }
+
+  /* Transfer panel */
+  .transfer-panel {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:24px;
+    margin-bottom:24px;
+  }
+  .transfer-panel-title {
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .panel-badge {
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    background:rgba(123,92,255,0.2);
+    color:var(--accent);
+    border-radius:100px;
+    padding:3px 10px;
+    font-family:'DM Mono',monospace;
+  }
+
+  /* Proximity visualizer */
+  .proximity-vis {
+    position:relative;
+    height:160px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 0 20px;
+  }
+  .prox-ring {
+    position:absolute;
+    border-radius:50%;
+    border:1px solid rgba(123,92,255,0.25);
+    animation: expand 2.5s ease-out infinite;
+  }
+  .prox-ring:nth-child(1) { width:60px; height:60px; animation-delay:0s; }
+  .prox-ring:nth-child(2) { width:100px; height:100px; animation-delay:0.6s; }
+  .prox-ring:nth-child(3) { width:140px; height:140px; animation-delay:1.2s; }
+  .prox-ring:nth-child(4) { width:180px; height:180px; animation-delay:1.8s; }
+  @keyframes expand {
+    0%{opacity:0.8;border-color:rgba(123,92,255,0.5)}
+    100%{opacity:0;border-color:rgba(123,92,255,0)}
+  }
+  .prox-center {
+    z-index:2;
+    width:52px; height:52px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),#5b3dcc);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+    box-shadow:0 0 30px rgba(123,92,255,0.5);
+  }
+
+  /* Amount input */
+  .amount-input-wrap {
+    text-align:center;
+    margin-bottom:16px;
+  }
+  .amount-display {
+    font-size:52px;
+    font-weight:800;
+    letter-spacing:-2px;
+    outline:none;
+    border:none;
+    background:transparent;
+    color:var(--text);
+    text-align:center;
+    width:100%;
+    caret-color:var(--accent);
+  }
+  .amount-display:focus { color:var(--accent2); }
+  .amount-hint { font-size:12px; color:var(--muted); margin-top:4px; }
+
+  /* Numpad */
+  .numpad {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .num-btn {
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px;
+    font-size:18px;
+    font-weight:600;
+    color:var(--text);
+    cursor:pointer;
+    transition:all 0.15s;
+    font-family:'Syne',sans-serif;
+  }
+  .num-btn:hover { background:rgba(123,92,255,0.15); border-color:var(--accent); }
+  .num-btn:active { transform:scale(0.95); }
+  .num-btn.del { color:var(--muted); }
+
+  /* CTA Button */
+  .cta-btn {
+    width:100%;
+    padding:18px;
+    border-radius:18px;
+    border:none;
+    background:linear-gradient(135deg, var(--accent) 0%, #5b3dcc 100%);
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    font-family:'Syne',sans-serif;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:all 0.2s;
+    letter-spacing:0.5px;
+  }
+  .cta-btn::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  }
+  .cta-btn:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(123,92,255,0.4); }
+  .cta-btn:active { transform:scale(0.98); }
+
+  /* Recent transactions */
+  .txn-list { display:flex; flex-direction:column; gap:10px; }
+  .txn-item {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:14px 16px;
+    transition:border-color 0.2s;
+  }
+  .txn-item:hover { border-color:rgba(123,92,255,0.3); }
+  .txn-avatar {
+    width:40px; height:40px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .txn-info { flex:1; }
+  .txn-name { font-size:14px; font-weight:600; margin-bottom:3px; }
+  .txn-method { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+  .txn-method-dot { width:5px; height:5px; border-radius:50%; }
+  .txn-amount { text-align:right; }
+  .txn-amount-val { font-size:15px; font-weight:700; }
+  .txn-amount-val.out { color:var(--text); }
+  .txn-amount-val.in  { color:var(--accent2); }
+  .txn-time { font-size:11px; color:var(--muted); margin-top:2px; font-family:'DM Mono',monospace; }
+
+  /* Security bar */
+  .security-bar {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:14px;
+    border-radius:14px;
+    background:rgba(0,240,200,0.04);
+    border:1px solid rgba(0,240,200,0.1);
+    margin-top:24px;
+    font-size:11px;
+    color:var(--accent2);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-family:'DM Mono',monospace;
+  }
+  .sec-dot { width:6px; height:6px; border-radius:50%; background:var(--accent2); box-shadow:0 0 6px var(--accent2); animation:pulse 1.5s infinite; }
+
+  /* Toast */
+  .toast {
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:linear-gradient(135deg,#12102a,#0d1a2e);
+    border:1px solid var(--accent);
+    border-radius:100px;
+    padding:14px 28px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--accent2);
+    z-index:999;
+    transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    white-space:nowrap;
+    box-shadow:0 8px 32px rgba(123,92,255,0.4);
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* NFC animation overlay */
+  .nfc-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(4,4,9,0.95);
+    z-index:100;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+  }
+  .nfc-overlay.show { display:flex; }
+  .nfc-icon {
+    font-size:80px;
+    animation: nfcPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes nfcPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  .nfc-text { font-size:20px; font-weight:700; text-align:center; }
+  .nfc-sub { font-size:14px; color:var(--muted); text-align:center; }
+  .nfc-cancel {
+    margin-top:16px;
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-family:'Syne',sans-serif;
+    font-size:13px;
+    padding:10px 24px;
+    border-radius:100px;
+    cursor:pointer;
+  }
+  .nfc-ring {
+    position:absolute;
+    border-radius:50%;
+    border:2px solid var(--accent2);
+    animation: nfcRing 2s ease-out infinite;
+  }
+  .nfc-ring:nth-child(1){width:120px;height:120px;animation-delay:0s}
+  .nfc-ring:nth-child(2){width:200px;height:200px;animation-delay:0.5s}
+  .nfc-ring:nth-child(3){width:280px;height:280px;animation-delay:1s}
+  @keyframes nfcRing { 0%{opacity:0.6;transform:scale(0.6)}100%{opacity:0;transform:scale(1)} }
+
+  /* Face scan overlay */
+  .face-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(4,4,9,0.97);
+    z-index:100;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+  }
+  .face-overlay.show { display:flex; }
+  .face-frame {
+    width:220px; height:280px;
+    border-radius:50% 50% 45% 45%;
+    border:2px solid var(--accent3);
+    position:relative;
+    box-shadow:0 0 40px rgba(255,79,123,0.3);
+    animation: faceScan 2s ease-in-out infinite;
+  }
+  @keyframes faceScan {
+    0%,100%{box-shadow:0 0 30px rgba(255,79,123,0.2)}
+    50%{box-shadow:0 0 60px rgba(255,79,123,0.5)}
+  }
+  .face-scanline {
+    position:absolute;
+    width:100%;
+    height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent3),transparent);
+    top:0;
+    animation:scanDown 2s linear infinite;
+  }
+  @keyframes scanDown { 0%{top:0}100%{top:calc(100% - 2px)} }
+  .face-dots {
+    position:absolute;
+    inset:0;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    grid-template-rows:repeat(10,1fr);
+    gap:2px;
+    padding:20px;
+  }
+  .face-dot {
+    width:3px; height:3px;
+    border-radius:50%;
+    background:rgba(255,79,123,0.4);
+    animation:dotFade 1.5s ease-in-out infinite;
+  }
+  .face-dot:nth-child(odd){animation-delay:0.3s}
+  .face-dot:nth-child(3n){animation-delay:0.7s}
+  @keyframes dotFade{0%,100%{opacity:0.2}50%{opacity:0.9}}
+  .face-status{font-size:13px;font-family:'DM Mono',monospace;color:var(--accent3);letter-spacing:2px;text-transform:uppercase;}
+
+  /* Token overlay */
+  .token-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(4,4,9,0.97);
+    z-index:100;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+  }
+  .token-overlay.show { display:flex; }
+  .token-hex {
+    font-family:'DM Mono',monospace;
+    font-size:13px;
+    color:rgba(255,180,0,0.5);
+    letter-spacing:4px;
+    line-height:1.8;
+    text-align:center;
+    animation:tokenScroll 3s linear infinite;
+  }
+  @keyframes tokenScroll{0%{opacity:0.4}50%{opacity:1}100%{opacity:0.4}}
+  .token-big {
+    font-family:'DM Mono',monospace;
+    font-size:28px;
+    font-weight:500;
+    color:#ffb400;
+    letter-spacing:6px;
+    text-shadow:0 0 30px rgba(255,180,0,0.5);
+    animation:tokenGlow 1s ease-in-out infinite alternate;
+  }
+  @keyframes tokenGlow{from{text-shadow:0 0 10px rgba(255,180,0,0.3)}to{text-shadow:0 0 40px rgba(255,180,0,0.8)}}
+  .token-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
+
+</style>
+</head>
+<body>
+
+<!-- NFC Overlay -->
+<div class="nfc-overlay" id="nfcOverlay">
+  <div class="nfc-ring"></div>
+  <div class="nfc-ring"></div>
+  <div class="nfc-ring"></div>
+  <div class="nfc-icon">📡</div>
+  <div class="nfc-text">Hold Near Device</div>
+  <div class="nfc-sub">Tap another device with Aura Pay<br>to initiate secure transfer</div>
+  <button class="nfc-cancel" onclick="closeOverlay('nfcOverlay')">Cancel</button>
+</div>
+
+<!-- Face Overlay -->
+<div class="face-overlay" id="faceOverlay">
+  <div style="font-size:13px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;font-family:'DM Mono',monospace">Biometric Auth</div>
+  <div class="face-frame">
+    <div class="face-scanline"></div>
+    <div class="face-dots" id="faceDots"></div>
+  </div>
+  <div class="face-status" id="faceStatus">Scanning...</div>
+  <button class="nfc-cancel" onclick="closeOverlay('faceOverlay')">Cancel</button>
+</div>
+
+<!-- Token Overlay -->
+<div class="token-overlay" id="tokenOverlay">
+  <div class="token-label">Generating Ephemeral Token</div>
+  <div class="token-hex" id="tokenHex">A4F2 1C9E B7D3 0548<br>91EF 6A2B D405 3C78<br>F017 8B4A E629 15DC</div>
+  <div class="token-big" id="tokenBig">AURA-7X9K</div>
+  <div style="font-size:12px;color:var(--muted);">Valid for <span id="tokenTimer" style="color:#ffb400;font-family:'DM Mono',monospace">60</span>s · Single use · Encrypted</div>
+  <button class="nfc-cancel" onclick="closeOverlay('tokenOverlay')">Dismiss</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Transfer initiated securely</div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">AURA<span>Secure Payments</span></div>
+    <div class="avatar-chip">
+      <div class="avatar">JL</div>
+      <span class="avatar-name">Jamie L.</span>
+    </div>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="balance-card">
+    <div class="balance-label">Available Balance</div>
+    <div class="balance-amount"><sup>$</sup>4,820<span style="font-size:24px;color:var(--muted)">.50</span></div>
+    <div class="balance-sub">
+      <span class="badge-up">↑ +$340 this week</span>
+      <span>· Updated 2m ago</span>
+    </div>
+    <div class="id-token">
+      <div>
+        <div class="id-token-label">Your Digital ID Token</div>
+        <div class="id-token-val">AURA-J4L8-X2M9</div>
+      </div>
+      <div class="id-pulse"></div>
+    </div>
+  </div>
+
+  <!-- Transfer Methods -->
+  <div class="section-title">Transfer Method</div>
+  <div class="methods-grid">
+    <div class="method-card active" onclick="selectMethod(this,'prox')" id="methodProx">
+      <div class="method-icon prox">📍</div>
+      <div class="method-name">Proximity</div>
+      <div class="method-desc">Ultra-wideband spatial detection</div>
+      <span class="method-tag tag-prox">UWB · BLE</span>
+    </div>
+    <div class="method-card" onclick="selectMethod(this,'nfc')" id="methodNfc">
+      <div class="method-icon nfc">📡</div>
+      <div class="method-name">NFC Tap</div>
+      <div class="method-desc">Contactless device-to-device</div>
+      <span class="method-tag tag-nfc">ISO 14443</span>
+    </div>
+    <div class="method-card" onclick="selectMethod(this,'face')" id="methodFace">
+      <div class="method-icon face">👤</div>
+      <div class="method-name">Face Auth</div>
+      <div class="method-desc">3D mesh biometric verification</div>
+      <span class="method-tag tag-face">FaceID · Liveness</span>
+    </div>
+    <div class="method-card" onclick="selectMethod(this,'token')" id="methodToken">
+      <div class="method-icon token">🔑</div>
+      <div class="method-name">ID Token</div>
+      <div class="method-desc">Ephemeral cryptographic token</div>
+      <span class="method-tag tag-token">ECDH · AES-256</span>
+    </div>
+  </div>
+
+  <!-- Transfer Panel -->
+  <div class="transfer-panel">
+    <div class="transfer-panel-title">
+      Send Payment
+      <span class="panel-badge" id="activeBadge">Proximity</span>
+    </div>
+
+    <!-- Proximity visualizer -->
+    <div class="proximity-vis" id="proxVis">
+      <div class="prox-ring"></div>
+      <div class="prox-ring"></div>
+      <div class="prox-ring"></div>
+      <div class="prox-ring"></div>
+      <div class="prox-center">📍</div>
+    </div>
+
+    <!-- Amount -->
+    <div class="amount-input-wrap">
+      <input class="amount-display" type="text" value="$0" id="amountDisplay" readonly>
+      <div class="amount-hint">Tap to enter amount</div>
+    </div>
+
+    <!-- Numpad -->
+    <div class="numpad">
+      <button class="num-btn" onclick="numPress('1')">1</button>
+      <button class="num-btn" onclick="numPress('2')">2</button>
+      <button class="num-btn" onclick="numPress('3')">3</button>
+      <button class="num-btn" onclick="numPress('4')">4</button>
+      <button class="num-btn" onclick="numPress('5')">5</button>
+      <button class="num-btn" onclick="numPress('6')">6</button>
+      <button class="num-btn" onclick="numPress('7')">7</button>
+      <button class="num-btn" onclick="numPress('8')">8</button>
+      <button class="num-btn" onclick="numPress('9')">9</button>
+      <button class="num-btn" onclick="numPress('.')">.</button>
+      <button class="num-btn" onclick="numPress('0')">0</button>
+      <button class="num-btn del" onclick="numDel()">⌫</button>
+    </div>
+
+    <button class="cta-btn" onclick="initiateTransfer()" id="ctaBtn">
+      Initiate Secure Transfer →
+    </button>
+  </div>
+
+  <!-- Recent -->
+  <div class="section-title">Recent Transfers</div>
+  <div class="txn-list">
+    <div class="txn-item">
+      <div class="txn-avatar" style="background:rgba(255,79,123,0.15)">🎵</div>
+      <div class="txn-info">
+        <div class="txn-name">Sofia Reyes</div>
+        <div class="txn-method">
+          <span class="txn-method-dot" style="background:#7b5cff"></span>
+          Proximity · 0.3m
+        </div>
+      </div>
+      <div class="txn-amount">
+        <div class="txn-amount-val out">−$45.00</div>
+        <div class="txn-time">14:22</div>
+      </div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-avatar" style="background:rgba(0,240,200,0.12)">🎮</div>
+      <div class="txn-info">
+        <div class="txn-name">Marcus Chen</div>
+        <div class="txn-method">
+          <span class="txn-method-dot" style="background:#00f0c8"></span>
+          NFC Tap · Instant
+        </div>
+      </div>
+      <div class="txn-amount">
+        <div class="txn-amount-val in">+$120.00</div>
+        <div class="txn-time">11:05</div>
+      </div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-avatar" style="background:rgba(255,180,0,0.1)">🍕</div>
+      <div class="txn-info">
+        <div class="txn-name">Aiko Tanaka</div>
+        <div class="txn-method">
+          <span class="txn-method-dot" style="background:#ffb400"></span>
+          Token · AURA-K9P2
+        </div>
+      </div>
+      <div class="txn-amount">
+        <div class="txn-amount-val out">−$18.50</div>
+        <div class="txn-time">09:48</div>
+      </div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-avatar" style="background:rgba(255,79,123,0.12)">🏋️</div>
+      <div class="txn-info">
+        <div class="txn-name">Dev Patel</div>
+        <div class="txn-method">
+          <span class="txn-method-dot" style="background:#ff4f7b"></span>
+          Face Auth · Verified
+        </div>
+      </div>
+      <div class="txn-amount">
+        <div class="txn-amount-val out">−$35.00</div>
+        <div class="txn-time">Yday</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Bar -->
+  <div class="security-bar">
+    <span class="sec-dot"></span>
+    End-to-End Encrypted · Zero-Knowledge Proofs · FIPS 140-3
+  </div>
+
+</div>
+
+<script>
+  // Generate face dots
+  const dotsContainer = document.getElementById('faceDots');
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');
+    d.className='face-dot';
+    dotsContainer.appendChild(d);
+  }
+
+  let amountStr = '';
+  let currentMethod = 'prox';
+
+  function numPress(v){
+    if(v==='.' && amountStr.includes('.')) return;
+    if(amountStr.length >= 7) return;
+    amountStr += v;
+    updateDisplay();
+  }
+
+  function numDel(){
+    amountStr = amountStr.slice(0,-1);
+    updateDisplay();
+  }
+
+  function updateDisplay(){
+    const el = document.getElementById('amountDisplay');
+    el.value = amountStr ? '$'+amountStr : '$0';
+  }
+
+  function selectMethod(card, method){
+    document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('active'));
+    card.classList.add('active');
+    currentMethod = method;
+    const names = {prox:'Proximity',nfc:'NFC Tap',face:'Face Auth',token:'ID Token'};
+    document.getElementById('activeBadge').textContent = names[method];
+    // Update CTA
+    const ctaMap = {
+      prox:'Scan Nearby Devices →',
+      nfc:'Tap to Transfer →',
+      face:'Authenticate & Send →',
+      token:'Generate Token →'
+    };
+    document.getElementById('ctaBtn').textContent = ctaMap[method];
+  }
+
+  function initiateTransfer(){
+    if(currentMethod==='nfc') { document.getElementById('nfcOverlay').classList.add('show'); }
+    else if(currentMethod==='face') { startFaceScan(); }
+    else if(currentMethod==='token') { startToken(); }
+    else { showProxTransfer(); }
+  }
+
+  function showProxTransfer(){
+    showToast('📍 Scanning for nearby devices...');
+    setTimeout(()=>showToast('✓ Transfer sent via Proximity!'),2500);
+  }
+
+  async function startFaceScan() {
+  document.getElementById('faceOverlay').classList.add('show');
+  document.getElementById('faceStatus').textContent = 'Opening camera...';
+
+  try {
+    // Open camera
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+
+    // Create or reuse video element inside the face overlay
+    let video = document.getElementById('faceVideo');
+    if (!video) {
+      video = document.createElement('video');
+      video.id = 'faceVideo';
+      video.autoplay = true;
+      video.playsInline = true;
+      video.style.cssText = `
+        width: 100%;
+        border-radius: 16px;
+        margin: 12px 0;
+        transform: scaleX(-1); /* mirror effect */
+      `;
+      // Insert video above the status text
+      const statusEl = document.getElementById('faceStatus');
+      statusEl.parentNode.insertBefore(video, statusEl);
+    }
+
+    video.srcObject = stream;
+    document.getElementById('faceStatus').textContent = 'Camera active — hold still...';
+
+    // Simulate scanning steps
+    const steps = ['Detecting face...', 'Mapping mesh...', 'Liveness check...', 'Verified ✓'];
+    let i = 0;
+    const iv = setInterval(() => {
+      if (i >= steps.length) {
+        clearInterval(iv);
+        stream.getTracks().forEach(t => t.stop());  // Stop camera
+        video.srcObject = null;
+        closeOverlay('faceOverlay');
+        showToast('✓ Face verified · Transfer sent!');
+        return;
+      }
+      document.getElementById('faceStatus').textContent = steps[i++];
+    }, 900);
+
+  } catch (err) {
+    document.getElementById('faceStatus').textContent = 'Camera access denied';
+    setTimeout(() => closeOverlay('faceOverlay'), 2000);
+  }
+}
+  function startToken(){
+    document.getElementById('tokenOverlay').classList.add('show');
+    let t=60;
+    document.getElementById('tokenTimer').textContent=t;
+    const randomToken=()=>'AURA-'+Math.random().toString(36).substr(2,4).toUpperCase();
+    document.getElementById('tokenBig').textContent=randomToken();
+    const iv=setInterval(()=>{
+      t--;
+      document.getElementById('tokenTimer').textContent=t;
+      if(t<=0){clearInterval(iv);closeOverlay('tokenOverlay');}
+    },1000);
+  }
+
+  function closeOverlay(id){
+    document.getElementById(id).classList.remove('show');
+  }
+
+  let toastTimeout;
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout=setTimeout(()=>t.classList.remove('show'),3000);
+  }
+</script>
+
+</body>
+</html>
